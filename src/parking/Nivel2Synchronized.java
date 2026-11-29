@@ -5,20 +5,6 @@ import java.util.List;
 
 /**
  * NIVEL 2 · El parking como MONITOR con synchronized (exclusión mutua).
- *
- * >>> TAREA · TODO 2 <<<
- * Este código es el del nivel 1 (sin protección). Ejecútalo: las comprobaciones salen en ERROR.
- * Conviértelo en un monitor para que salgan todas en OK. Sigue el apartado 4 de la guía.
- *
- * Mismo parking y mismos coches que el nivel 1, con un único cambio:
- * los métodos que tocan el estado compartido son synchronized.
- *
- * Cada objeto Java tiene un cerrojo (monitor). Para ejecutar un método synchronized
- * hay que tener el cerrojo del objeto: si lo tiene otro hilo, se espera en estado BLOCKED.
- * Así «comprobar y actuar» se hacen de una vez, sin que nadie se cuele entre medias.
- *
- * Limitación: si el parking está lleno, el coche se va. ¿Y si queremos que espere a
- * que salga alguien? Eso es el nivel 3 (semáforos) y el nivel 4 (wait/notifyAll).
  */
 public class Nivel2Synchronized {
 
@@ -34,14 +20,8 @@ public class Nivel2Synchronized {
             this.libres = capacidad;
         }
 
-        /**
-         * Comprobar y actuar dentro de la MISMA sección crítica.
-         * Devuelve las plazas que quedan tras entrar, o -1 si estaba lleno.
-         * (Se devuelve aquí dentro porque, si lo leyéramos después con getLibres(),
-         * otro coche podría haber cambiado el valor entre medias.)
-         */
         // TODO 2a: comprobar y actuar deben ser una sola sección crítica
-        int entrar() {
+        synchronized int entrar() {
             if (libres > 0) {
                 Util.dormir(5);        // el conductor duda (no lo borres: simula el tiempo entre mirar y entrar)
                 libres--;
@@ -53,7 +33,7 @@ public class Nivel2Synchronized {
         }
 
         // TODO 2b: pagar y devolver la plaza también tocan el estado compartido
-        void salir(int euros) {
+        synchronized void salir(int euros) {
             int caja = recaudado;
             Util.dormir(10);               // (el cajero tarda en contar)
             recaudado = caja + euros;
@@ -61,10 +41,10 @@ public class Nivel2Synchronized {
             libres++;
         }
 
-        // TODO 2c: ¿y los getters? Piensa en la inconsistencia de memoria
-        int getLibres() { return libres; }
-        int getMaxDentro() { return maxDentro; }
-        int getRecaudado() { return recaudado; }
+        // TODO 2c: los getters también, para no leer valores antiguos
+        synchronized int getLibres() { return libres; }
+        synchronized int getMaxDentro() { return maxDentro; }
+        synchronized int getRecaudado() { return recaudado; }
     }
 
     public static void main(String[] args) throws InterruptedException {
